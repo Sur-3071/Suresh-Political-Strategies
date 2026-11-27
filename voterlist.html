@@ -81,7 +81,7 @@
             <!-- FILTERS -->
             <section class="filters no-print">
 
-                <!-- NEW: VILLAGE SELECTOR -->
+                <!-- VILLAGE SELECTOR -->
                 <div class="filter-group">
                     <label for="villageSelect">Select Village</label>
                     <select id="villageSelect">
@@ -185,70 +185,166 @@
 
             </section>
 
-            <!-- WARD-WISE VERIFICATION -->
-            <section class="ward-summary-section">
+            <!-- WARD VOTE DASHBOARD -->
+            <section class="verification-section ward-vote-dashboard-section">
 
                 <div class="table-heading">
                     <div>
-                        <h2>Ward Wise Verification Summary</h2>
-                        <p>Verification statistics for each ward</p>
+                        <h2>Ward Vote Dashboard</h2>
+                        <p>Track My Ward Vote vs. Another Ward Vote overall, male, and female records</p>
                     </div>
                 </div>
 
-                <div class="table-wrapper">
+                <div class="verification-grid">
 
-                    <table class="summary-table">
-                        <thead>
-                            <tr>
-                                <th>Ward Number</th>
-                                <th>Total Voters</th>
-                                <th>Verified</th>
-                                <th>Pending</th>
-                                <th>Progress</th>
-                            </tr>
-                        </thead>
+                    <div class="verification-card verified-card">
+                        <span>My Ward Vote</span>
+                        <h2 id="myWardVoteCount">0</h2>
+                    </div>
 
-                        <tbody id="wardSummaryTable"></tbody>
-                    </table>
+                    <div class="verification-card pending-card">
+                        <span>Another Ward Vote</span>
+                        <h2 id="anotherWardVoteCount">0</h2>
+                    </div>
 
+                    <div class="verification-card percentage-card">
+                        <span>My Ward Vote Share</span>
+                        <h2 id="wardVotePercentage">0%</h2>
+                    </div>
+
+                    <div class="verification-card male-verify-card">
+                        <span>👨 Male Ward Vote</span>
+                        <h2 id="maleWardVoteCount">0 / 0</h2>
+                        <small id="maleAnotherWardText">0 Another Ward</small>
+                    </div>
+
+                    <div class="verification-card female-verify-card">
+                        <span>👩 Female Ward Vote</span>
+                        <h2 id="femaleWardVoteCount">0 / 0</h2>
+                        <small id="femaleAnotherWardText">0 Another Ward</small>
+                    </div>
+
+                </div>
+
+                <div class="progress-track">
+                    <div id="wardVoteProgress" class="progress-fill"></div>
                 </div>
 
             </section>
 
-            <!-- VOTER TO ME (PARTY AFFILIATION WARD-WISE SUMMARY) -->
-            <section class="voter-to-me-section">
+            <!-- SARPANCH VOTE DASHBOARD -->
+            <section class="verification-section sarpanch-dashboard-section">
 
                 <div class="table-heading">
                     <div>
-                        <h2>Voter To Me — Party Affiliation Summary</h2>
-                        <p>Ward-wise breakdown of Male &amp; Female voters belonging to My Party vs. Another Party</p>
+                        <h2>Sarpanch Vote Dashboard</h2>
+                        <p>Track My Sarpanch Vote vs. Another Sarpanch Vote overall, male, and female records</p>
+                    </div>
+                </div>
+
+                <div class="verification-grid">
+
+                    <div class="verification-card verified-card">
+                        <span>My Sarpanch Vote</span>
+                        <h2 id="mySarpanchVoteCount">0</h2>
+                    </div>
+
+                    <div class="verification-card pending-card">
+                        <span>Another Sarpanch Vote</span>
+                        <h2 id="anotherSarpanchVoteCount">0</h2>
+                    </div>
+
+                    <div class="verification-card percentage-card">
+                        <span>My Sarpanch Share</span>
+                        <h2 id="sarpanchVotePercentage">0%</h2>
+                    </div>
+
+                    <div class="verification-card male-verify-card">
+                        <span>👨 Male Sarpanch Vote</span>
+                        <h2 id="maleSarpanchVoteCount">0 / 0</h2>
+                        <small id="maleAnotherSarpanchText">0 Another Sarpanch</small>
+                    </div>
+
+                    <div class="verification-card female-verify-card">
+                        <span>👩 Female Sarpanch Vote</span>
+                        <h2 id="femaleSarpanchVoteCount">0 / 0</h2>
+                        <small id="femaleAnotherSarpanchText">0 Another Sarpanch</small>
+                    </div>
+
+                </div>
+
+                <div class="progress-track">
+                    <div id="sarpanchVoteProgress" class="progress-fill"></div>
+                </div>
+
+            </section>
+
+            <!-- MONEY GIVEN DASHBOARD -->
+            <section class="verification-section money-dashboard-section">
+
+                <div class="table-heading">
+                    <div>
+                        <h2>Money Given Dashboard</h2>
+                        <p>Track Money Given vs. Money Not Given overall, male, and female records</p>
+                    </div>
+                </div>
+
+                <div class="verification-grid">
+
+                    <div class="verification-card verified-card">
+                        <span>Money Given</span>
+                        <h2 id="moneyGivenCount">0</h2>
+                    </div>
+
+                    <div class="verification-card pending-card">
+                        <span>Money Not Given</span>
+                        <h2 id="moneyNotGivenCount">0</h2>
+                    </div>
+
+                    <div class="verification-card percentage-card">
+                        <span>Money Distribution Progress</span>
+                        <h2 id="moneyGivenPercentage">0%</h2>
+                    </div>
+
+                    <div class="verification-card male-verify-card">
+                        <span>👨 Male Money Given</span>
+                        <h2 id="maleMoneyGivenCount">0 / 0</h2>
+                        <small id="maleMoneyNotGivenText">0 Not Given</small>
+                    </div>
+
+                    <div class="verification-card female-verify-card">
+                        <span>👩 Female Money Given</span>
+                        <h2 id="femaleMoneyGivenCount">0 / 0</h2>
+                        <small id="femaleMoneyNotGivenText">0 Not Given</small>
+                    </div>
+
+                </div>
+
+                <div class="progress-track">
+                    <div id="moneyGivenProgress" class="progress-fill"></div>
+                </div>
+
+            </section>
+
+            <!-- WARD-WISE SURNAME SUMMARY CARDS -->
+            <section class="ward-summary-section">
+
+                <div class="table-heading">
+                    <div>
+                        <h2>Ward-Wise Surname Summary Cards</h2>
+                        <p>Grouped ward by ward — click any surname card to open a popup of those voters</p>
                     </div>
                     <div class="party-badges">
-                        <span class="badge-my-party" id="totalMyPartyBadge">My Party: 0</span>
-                        <span class="badge-other-party" id="totalOtherPartyBadge">Another Party: 0</span>
+                        <span class="badge-my-party" id="totalMyPartyBadge">My Ward Vote: 0</span>
+                        <span class="badge-other-party" id="totalOtherPartyBadge">Another Ward Vote: 0</span>
+                        <span class="badge-my-party" id="totalMySarpanchBadge">My Sarpanch Vote: 0</span>
+                        <span class="badge-other-party" id="totalOtherSarpanchBadge">Another Sarpanch Vote: 0</span>
+                        <span class="badge-my-party" id="totalMoneyGivenBadge">Money Given: 0</span>
+                        <span class="badge-other-party" id="totalMoneyNotGivenBadge">Money Not Given: 0</span>
                     </div>
                 </div>
 
-                <div class="table-wrapper">
-
-                    <table class="summary-table party-summary-table">
-                        <thead>
-                            <tr>
-                                <th>Ward Number</th>
-                                <th>Total Voters</th>
-                                <th class="col-my-party">My Party (Total)</th>
-                                <th class="col-my-party">My Party (Male)</th>
-                                <th class="col-my-party">My Party (Female)</th>
-                                <th class="col-other-party">Another Party (Total)</th>
-                                <th class="col-other-party">Another Party (Male)</th>
-                                <th class="col-other-party">Another Party (Female)</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="voterToMeTable"></tbody>
-                    </table>
-
-                </div>
+                <div id="wardSurnameCardsContainer" class="ward-groups-container"></div>
 
             </section>
 
@@ -304,7 +400,9 @@
                                 <th>Age</th>
                                 <th>Gender</th>
                                 <th>House No</th>
-                                <th class="no-print">Party Status</th>
+                                <th class="no-print">Ward Vote</th>
+                                <th class="no-print">Sarpanch Vote</th>
+                                <th class="no-print">Money Status</th>
                                 <th class="no-print">Verification</th>
                             </tr>
                         </thead>
@@ -342,6 +440,43 @@
         </div>
     </div>
 
+    <!-- SURNAME VOTERS POPUP MODAL -->
+    <div id="surnameModalOverlay" class="surname-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="surnameModalTitle">
+        <div class="surname-modal-card">
+            <div class="surname-modal-header">
+                <div>
+                    <h2 id="surnameModalTitle">Surname Voters</h2>
+                    <p id="surnameModalSubtitle">Ward & Surname details</p>
+                </div>
+                <button type="button" id="closeSurnameModalBtn" class="surname-modal-close" aria-label="Close popup">×</button>
+            </div>
+
+            <div class="table-wrapper surname-modal-body">
+                <table class="records-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Ward Number</th>
+                            <th>Voter No</th>
+                            <th>Voter ID No</th>
+                            <th>Voter Name</th>
+                            <th>Relation Type</th>
+                            <th>Relation Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>House No</th>
+                            <th class="no-print">Ward Vote</th>
+                            <th class="no-print">Sarpanch Vote</th>
+                            <th class="no-print">Money Status</th>
+                            <th class="no-print">Verification</th>
+                        </tr>
+                    </thead>
+                    <tbody id="surnameModalTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- FOOTER BRANDING HEADER -->
 <header class="header">
   <div class="brand-header-right">
@@ -351,7 +486,7 @@
     </div>
 
     <div class="rights-reserved-tag">
-      &copy; 2026 Suresh Political Strategies &bull; All Rights Reserved
+      © 2026 Suresh Political Strategies • All Rights Reserved
     </div>
   </div>
 </header>
