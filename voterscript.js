@@ -8,7 +8,6 @@ import {
 // =====================================
 // VILLAGE JSON FILE MAPPING
 // =====================================
-// Map dropdown values to their respective JSON files in your data/ folder
 const VILLAGE_JSON_MAP = {
   "Sampathnagaram": "data/sampathnagaram.json",
   "Pathathungapadu": "data/pathathungapadu.json",
@@ -31,6 +30,13 @@ const status = document.getElementById("status");
 
 const familyContainer = document.getElementById("familyContainer");
 const familyCount = document.getElementById("familyCount");
+const wardSurnameCardsContainer = document.getElementById("wardSurnameCardsContainer");
+
+const surnameModalOverlay = document.getElementById("surnameModalOverlay");
+const surnameModalTitle = document.getElementById("surnameModalTitle");
+const surnameModalSubtitle = document.getElementById("surnameModalSubtitle");
+const surnameModalTableBody = document.getElementById("surnameModalTableBody");
+const closeSurnameModalBtn = document.getElementById("closeSurnameModalBtn");
 
 const downloadPdfBtn = document.getElementById("downloadPdfBtn");
 const downloadVerificationPdfBtn =
@@ -45,12 +51,17 @@ let allWards = {};
 let allVoters = [];
 let voters = [];
 
+let activeModalWard = null;
+let activeModalSurname = null;
+
 let verificationData = {};
-let partyData = {};
+let wardVoteData = {};
+let sarpanchVoteData = {};
+let moneyGivenData = {};
 let unsubscribeFirebaseListener = null;
 
 // =====================================
-// UNIQUE VOTER IDENTIFICATION
+// UNIQUE VOTER IDENTIFICATION & HELPERS
 // =====================================
 
 function getVoterKey(voter) {
@@ -74,12 +85,27 @@ function getVoterKey(voter) {
   return rawKey.replace(/[^a-zA-Z0-9_\-]/g, "_");
 }
 
+function extractSurname(voter) {
+  const voterName = String(voter.voter_name || "").trim();
+  if (!voterName) return "";
+  const parts = voterName.split(/\s+/);
+  return parts[parts.length - 1].toUpperCase();
+}
+
 function isVerified(voter) {
   return verificationData[getVoterKey(voter)] === true;
 }
 
-function isMyParty(voter) {
-  return partyData[getVoterKey(voter)] === true;
+function isMyWardVote(voter) {
+  return wardVoteData[getVoterKey(voter)] === true;
+}
+
+function isMySarpanchVote(voter) {
+  return sarpanchVoteData[getVoterKey(voter)] === true;
+}
+
+function isMoneyGiven(voter) {
+  return moneyGivenData[getVoterKey(voter)] === true;
 }
 
 function normalizeGender(genderValue) {
@@ -89,6 +115,101 @@ function normalizeGender(genderValue) {
   return "other";
 }
 
+function buildVoterRowHtml(voter, index) {
+  const voterKey = getVoterKey(voter);
+  const myWardVote = isMyWardVote(voter);
+  const mySarpanchVote = isMySarpanchVote(voter);
+  const moneyGiven = isMoneyGiven(voter);
+  const verified = isVerified(voter);
+
+  return `
+    <td>${index + 1}</td>
+    <td>${voter.ward_number ?? "-"}</td>
+    <td>${voter.voter_no ?? "-"}</td>
+    <td>${voter.voter_id_no ?? "-"}</td>
+    <td>${voter.voter_name ?? "-"}</td>
+    <td>${voter.relation_type ?? "-"}</td>
+    <td>${voter.relation_name ?? "-"}</td>
+    <td>${voter.age ?? "-"}</td>
+    <td>${voter.gender ?? "-"}</td>
+    <td>${voter.house_no ?? "-"}</td>
+    <td class="no-print">
+      <button type="button" class="ward-vote-btn ${myWardVote ? "my-ward-vote" : "another-ward-vote"}" data-action="toggle-ward-vote" data-voter-key="${voterKey}">
+        ${myWardVote ? "★ My Ward Vote" : "Another Ward Vote"}
+      </button>
+    </td>
+    <td class="no-print">
+      <button type="button" class="sarpanch-vote-btn ${mySarpanchVote ? "my-sarpanch-vote" : "another-sarpanch-vote"}" data-action="toggle-sarpanch-vote" data-voter-key="${voterKey}">
+        ${mySarpanchVote ? "★ My Sarpanch Vote" : "Another Sarpanch Vote"}
+      </button>
+    </td>
+    <td class="no-print">
+      <button type="button" class="money-btn ${moneyGiven ? "money-given" : "money-not-given"}" data-action="toggle-money" data-voter-key="${voterKey}">
+        ${moneyGiven ? "✓ Money Given" : "Money Not Given"}
+      </button>
+    </td>
+    <td class="no-print">
+      <button type="button" class="verification-btn ${verified ? "verified" : "pending"}" data-action="toggle-verify" data-voter-key="${voterKey}">
+        ${verified ? "✓ Verified" : "Pending"}
+      </button>
+    </td>
+  `;
+}
+
+// =====================================
+// POPUP MODAL FOR WARD + SURNAME VOTERS
+// =====================================
+
+function openSurnamePopup(ward, surname) {
+  activeModalWard = String(ward);
+  activeModalSurname = String(surname).toUpperCase();
+  renderSurnamePopup();
+  surnameModalOverlay?.classList.remove("hidden");
+}
+
+function closeSurnamePopup() {
+  activeModalWard = null;
+  activeModalSurname = null;
+  surnameModalOverlay?.classList.add("hidden");
+  if (surnameModalTableBody) {
+    surnameModalTableBody.innerHTML = "";
+  }
+}
+
+function renderSurnamePopup() {
+  if (!activeModalWard || !activeModalSurname || !surnameModalTableBody) return;
+
+  const matchingVoters = allVoters
+    .filter(voter => {
+      const voterWard = String(voter.ward_number ?? "Unknown");
+      const voterSurname = extractSurname(voter) || "UNKNOWN";
+      return voterWard === activeModalWard && voterSurname === activeModalSurname;
+    })
+    .sort((a, b) =>
+      String(a.voter_no || "").localeCompare(String(b.voter_no || ""), undefined, { numeric: true })
+    );
+
+  if (surnameModalTitle) {
+    surnameModalTitle.textContent = `${activeModalSurname} — Ward ${activeModalWard} Voters`;
+  }
+  if (surnameModalSubtitle) {
+    surnameModalSubtitle.textContent = `${currentVillage} • Showing ${matchingVoters.length.toLocaleString("en-IN")} voters for this surname in Ward ${activeModalWard}`;
+  }
+
+  surnameModalTableBody.innerHTML = "";
+
+  if (matchingVoters.length === 0) {
+    surnameModalTableBody.innerHTML = `<tr><td colspan="14" style="text-align:center;color:#8491a4;">No voters found for this surname in Ward ${activeModalWard}.</td></tr>`;
+    return;
+  }
+
+  matchingVoters.forEach((voter, index) => {
+    const row = document.createElement("tr");
+    row.innerHTML = buildVoterRowHtml(voter, index);
+    surnameModalTableBody.appendChild(row);
+  });
+}
+
 // =====================================
 // LOAD JSON & INIT FIREBASE BY VILLAGE
 // =====================================
@@ -96,51 +217,55 @@ function normalizeGender(genderValue) {
 async function loadVotersForVillage(villageName) {
   try {
     currentVillage = villageName;
+    closeSurnamePopup();
     status.hidden = true;
     count.textContent = "Loading...";
     if (activeVillageTitle) {
       activeVillageTitle.textContent = `${villageName} — Ward Wise Voter Directory`;
     }
 
-    // Reset state before loading new village
     allWards = {};
     allVoters = [];
     voters = [];
     verificationData = {};
-    partyData = {};
+    wardVoteData = {};
+    sarpanchVoteData = {};
+    moneyGivenData = {};
     voterTable.innerHTML = "";
 
-    // 1. Clean up existing Firebase listener from previous village
     if (typeof unsubscribeFirebaseListener === "function") {
       unsubscribeFirebaseListener();
       unsubscribeFirebaseListener = null;
     }
 
-    // 2. Point Firebase service to the selected village node
     const firebaseNodePath = `voter_directory_records/${villageName}`;
     setFirebaseVillagePath(firebaseNodePath);
 
-    // 3. Start live listener for real-time updates on this village
-    unsubscribeFirebaseListener = setupFirebaseListener((newVerification, newParty) => {
-      verificationData = newVerification;
-      partyData = newParty;
+    unsubscribeFirebaseListener = setupFirebaseListener(parsed => {
+      verificationData = parsed.verificationData;
+      wardVoteData = parsed.wardVoteData;
+      sarpanchVoteData = parsed.sarpanchVoteData;
+      moneyGivenData = parsed.moneyGivenData;
       if (allVoters.length > 0) {
         displayVoters();
+        if (activeModalWard && activeModalSurname) {
+          renderSurnamePopup();
+        }
       }
     });
 
-    // 4. Determine JSON path for the selected village
     const jsonFilePath =
       VILLAGE_JSON_MAP[villageName] || `data/${villageName.toLowerCase()}.json`;
 
-    // 5. Fetch JSON records and initial Firebase snapshot concurrently
     const [response, initialFirebase] = await Promise.all([
       fetch(jsonFilePath),
       fetchInitialFirebaseData()
     ]);
 
     verificationData = initialFirebase.verificationData;
-    partyData = initialFirebase.partyData;
+    wardVoteData = initialFirebase.wardVoteData;
+    sarpanchVoteData = initialFirebase.sarpanchVoteData;
+    moneyGivenData = initialFirebase.moneyGivenData;
 
     if (!response.ok) {
       throw new Error(`Unable to load ${jsonFilePath}`);
@@ -182,11 +307,12 @@ async function loadVotersForVillage(villageName) {
     emptyMessage.hidden = false;
     emptyMessage.textContent = "Unable to load voter records.";
 
-    // Reset dashboard counters to 0 on error
     updateStatistics([]);
     updateVerificationDashboard([]);
-    updateWardSummary([]);
-    updateVoterToMeSummary([]);
+    updateWardVoteDashboard([]);
+    updateSarpanchVoteDashboard([]);
+    updateMoneyGivenDashboard([]);
+    updateWardSurnameCards([]);
     updateFamilyGroups([]);
   }
 }
@@ -262,101 +388,203 @@ function updateVerificationDashboard(records) {
   document.getElementById("femalePendingText").textContent = `${(femaleTotal - femaleVerified).toLocaleString("en-IN")} Pending`;
 }
 
-function updateWardSummary(records) {
-  const tbody = document.getElementById("wardSummaryTable");
-  tbody.innerHTML = "";
-  const wardMap = {};
+function updateWardVoteDashboard(records) {
+  const total = records.length;
+  let myTotal = 0, maleTotal = 0, maleMy = 0, femaleTotal = 0, femaleMy = 0;
 
   records.forEach(voter => {
-    const ward = String(voter.ward_number ?? "Unknown");
-    if (!wardMap[ward]) wardMap[ward] = { total: 0, verified: 0 };
-    wardMap[ward].total++;
-    if (isVerified(voter)) wardMap[ward].verified++;
+    const gender = normalizeGender(voter.gender);
+    const myVote = isMyWardVote(voter);
+    if (myVote) myTotal++;
+    if (gender === "male") {
+      maleTotal++;
+      if (myVote) maleMy++;
+    } else if (gender === "female") {
+      femaleTotal++;
+      if (myVote) femaleMy++;
+    }
   });
 
-  Object.entries(wardMap)
-    .sort((a, b) => Number(a[0]) - Number(b[0]))
-    .forEach(([ward, stats]) => {
-      const pending = stats.total - stats.verified;
-      const percentage = stats.total > 0 ? (stats.verified / stats.total) * 100 : 0;
-      const row = document.createElement("tr");
-      row.innerHTML = `
-        <td>Ward ${ward}</td>
-        <td>${stats.total.toLocaleString("en-IN")}</td>
-        <td>${stats.verified.toLocaleString("en-IN")}</td>
-        <td>${pending.toLocaleString("en-IN")}</td>
-        <td>${percentage.toFixed(1)}%</td>
-      `;
-      tbody.appendChild(row);
-    });
+  const otherTotal = total - myTotal;
+  const percentage = total > 0 ? (myTotal / total) * 100 : 0;
+
+  document.getElementById("myWardVoteCount").textContent = myTotal.toLocaleString("en-IN");
+  document.getElementById("anotherWardVoteCount").textContent = otherTotal.toLocaleString("en-IN");
+  document.getElementById("wardVotePercentage").textContent = percentage.toFixed(1) + "%";
+  document.getElementById("wardVoteProgress").style.width = percentage + "%";
+
+  document.getElementById("maleWardVoteCount").textContent = `${maleMy.toLocaleString("en-IN")} / ${maleTotal.toLocaleString("en-IN")}`;
+  document.getElementById("maleAnotherWardText").textContent = `${(maleTotal - maleMy).toLocaleString("en-IN")} Another Ward`;
+
+  document.getElementById("femaleWardVoteCount").textContent = `${femaleMy.toLocaleString("en-IN")} / ${femaleTotal.toLocaleString("en-IN")}`;
+  document.getElementById("femaleAnotherWardText").textContent = `${(femaleTotal - femaleMy).toLocaleString("en-IN")} Another Ward`;
 }
 
-function updateVoterToMeSummary(records) {
-  const tbody = document.getElementById("voterToMeTable");
-  tbody.innerHTML = "";
-  const wardMap = {};
-
-  let grandTotal = 0, grandMyTotal = 0, grandMyMale = 0, grandMyFemale = 0;
-  let grandOtherTotal = 0, grandOtherMale = 0, grandOtherFemale = 0;
+function updateSarpanchVoteDashboard(records) {
+  const total = records.length;
+  let myTotal = 0, maleTotal = 0, maleMy = 0, femaleTotal = 0, femaleMy = 0;
 
   records.forEach(voter => {
-    const ward = String(voter.ward_number ?? "Unknown");
     const gender = normalizeGender(voter.gender);
-    const myParty = isMyParty(voter);
-
-    if (!wardMap[ward]) {
-      wardMap[ward] = { total: 0, myTotal: 0, myMale: 0, myFemale: 0, otherTotal: 0, otherMale: 0, otherFemale: 0 };
-    }
-
-    wardMap[ward].total++;
-    grandTotal++;
-
-    if (myParty) {
-      wardMap[ward].myTotal++;
-      grandMyTotal++;
-      if (gender === "male") { wardMap[ward].myMale++; grandMyMale++; }
-      else if (gender === "female") { wardMap[ward].myFemale++; grandMyFemale++; }
-    } else {
-      wardMap[ward].otherTotal++;
-      grandOtherTotal++;
-      if (gender === "male") { wardMap[ward].otherMale++; grandOtherMale++; }
-      else if (gender === "female") { wardMap[ward].otherFemale++; grandOtherFemale++; }
+    const myVote = isMySarpanchVote(voter);
+    if (myVote) myTotal++;
+    if (gender === "male") {
+      maleTotal++;
+      if (myVote) maleMy++;
+    } else if (gender === "female") {
+      femaleTotal++;
+      if (myVote) femaleMy++;
     }
   });
 
-  document.getElementById("totalMyPartyBadge").textContent = `My Party: ${grandMyTotal.toLocaleString("en-IN")}`;
-  document.getElementById("totalOtherPartyBadge").textContent = `Another Party: ${grandOtherTotal.toLocaleString("en-IN")}`;
+  const otherTotal = total - myTotal;
+  const percentage = total > 0 ? (myTotal / total) * 100 : 0;
 
-  Object.entries(wardMap)
-    .sort((a, b) => Number(a[0]) - Number(b[0]))
-    .forEach(([ward, stats]) => {
-      const row = document.createElement("tr");
-      row.innerHTML = `
-        <td>Ward ${ward}</td>
-        <td>${stats.total.toLocaleString("en-IN")}</td>
-        <td>${stats.myTotal.toLocaleString("en-IN")}</td>
-        <td>${stats.myMale.toLocaleString("en-IN")}</td>
-        <td>${stats.myFemale.toLocaleString("en-IN")}</td>
-        <td>${stats.otherTotal.toLocaleString("en-IN")}</td>
-        <td>${stats.otherMale.toLocaleString("en-IN")}</td>
-        <td>${stats.otherFemale.toLocaleString("en-IN")}</td>
+  document.getElementById("mySarpanchVoteCount").textContent = myTotal.toLocaleString("en-IN");
+  document.getElementById("anotherSarpanchVoteCount").textContent = otherTotal.toLocaleString("en-IN");
+  document.getElementById("sarpanchVotePercentage").textContent = percentage.toFixed(1) + "%";
+  document.getElementById("sarpanchVoteProgress").style.width = percentage + "%";
+
+  document.getElementById("maleSarpanchVoteCount").textContent = `${maleMy.toLocaleString("en-IN")} / ${maleTotal.toLocaleString("en-IN")}`;
+  document.getElementById("maleAnotherSarpanchText").textContent = `${(maleTotal - maleMy).toLocaleString("en-IN")} Another Sarpanch`;
+
+  document.getElementById("femaleSarpanchVoteCount").textContent = `${femaleMy.toLocaleString("en-IN")} / ${femaleTotal.toLocaleString("en-IN")}`;
+  document.getElementById("femaleAnotherSarpanchText").textContent = `${(femaleTotal - femaleMy).toLocaleString("en-IN")} Another Sarpanch`;
+}
+
+function updateMoneyGivenDashboard(records) {
+  const total = records.length;
+  let givenTotal = 0, maleTotal = 0, maleGiven = 0, femaleTotal = 0, femaleGiven = 0;
+
+  records.forEach(voter => {
+    const gender = normalizeGender(voter.gender);
+    const given = isMoneyGiven(voter);
+    if (given) givenTotal++;
+    if (gender === "male") {
+      maleTotal++;
+      if (given) maleGiven++;
+    } else if (gender === "female") {
+      femaleTotal++;
+      if (given) femaleGiven++;
+    }
+  });
+
+  const notGivenTotal = total - givenTotal;
+  const percentage = total > 0 ? (givenTotal / total) * 100 : 0;
+
+  document.getElementById("moneyGivenCount").textContent = givenTotal.toLocaleString("en-IN");
+  document.getElementById("moneyNotGivenCount").textContent = notGivenTotal.toLocaleString("en-IN");
+  document.getElementById("moneyGivenPercentage").textContent = percentage.toFixed(1) + "%";
+  document.getElementById("moneyGivenProgress").style.width = percentage + "%";
+
+  document.getElementById("maleMoneyGivenCount").textContent = `${maleGiven.toLocaleString("en-IN")} / ${maleTotal.toLocaleString("en-IN")}`;
+  document.getElementById("maleMoneyNotGivenText").textContent = `${(maleTotal - maleGiven).toLocaleString("en-IN")} Not Given`;
+
+  document.getElementById("femaleMoneyGivenCount").textContent = `${femaleGiven.toLocaleString("en-IN")} / ${femaleTotal.toLocaleString("en-IN")}`;
+  document.getElementById("femaleMoneyNotGivenText").textContent = `${(femaleTotal - femaleGiven).toLocaleString("en-IN")} Not Given`;
+}
+
+function updateWardSurnameCards(records) {
+  if (!wardSurnameCardsContainer) return;
+  wardSurnameCardsContainer.innerHTML = "";
+
+  const wardGroups = {};
+  let grandMyWard = 0, grandOtherWard = 0;
+  let grandMySarpanch = 0, grandOtherSarpanch = 0;
+  let grandMoneyGiven = 0, grandMoneyNotGiven = 0;
+
+  records.forEach(voter => {
+    const ward = String(voter.ward_number ?? "Unknown");
+    const surname = extractSurname(voter) || "UNKNOWN";
+    const verified = isVerified(voter);
+    const myWard = isMyWardVote(voter);
+    const mySarpanch = isMySarpanchVote(voter);
+    const moneyGiven = isMoneyGiven(voter);
+
+    if (myWard) grandMyWard++; else grandOtherWard++;
+    if (mySarpanch) grandMySarpanch++; else grandOtherSarpanch++;
+    if (moneyGiven) grandMoneyGiven++; else grandMoneyNotGiven++;
+
+    if (!wardGroups[ward]) {
+      wardGroups[ward] = { total: 0, surnames: {} };
+    }
+    wardGroups[ward].total++;
+
+    if (!wardGroups[ward].surnames[surname]) {
+      wardGroups[ward].surnames[surname] = {
+        total: 0,
+        verified: 0,
+        myWard: 0,
+        otherWard: 0,
+        mySarpanch: 0,
+        otherSarpanch: 0,
+        moneyGiven: 0,
+        moneyNotGiven: 0
+      };
+    }
+
+    const s = wardGroups[ward].surnames[surname];
+    s.total++;
+    if (verified) s.verified++;
+    if (myWard) s.myWard++; else s.otherWard++;
+    if (mySarpanch) s.mySarpanch++; else s.otherSarpanch++;
+    if (moneyGiven) s.moneyGiven++; else s.moneyNotGiven++;
+  });
+
+  document.getElementById("totalMyPartyBadge").textContent = `My Ward Vote: ${grandMyWard.toLocaleString("en-IN")}`;
+  document.getElementById("totalOtherPartyBadge").textContent = `Another Ward Vote: ${grandOtherWard.toLocaleString("en-IN")}`;
+  document.getElementById("totalMySarpanchBadge").textContent = `My Sarpanch Vote: ${grandMySarpanch.toLocaleString("en-IN")}`;
+  document.getElementById("totalOtherSarpanchBadge").textContent = `Another Sarpanch Vote: ${grandOtherSarpanch.toLocaleString("en-IN")}`;
+  document.getElementById("totalMoneyGivenBadge").textContent = `Money Given: ${grandMoneyGiven.toLocaleString("en-IN")}`;
+  document.getElementById("totalMoneyNotGivenBadge").textContent = `Money Not Given: ${grandMoneyNotGiven.toLocaleString("en-IN")}`;
+
+  const sortedWards = Object.entries(wardGroups).sort((a, b) => Number(a[0]) - Number(b[0]));
+
+  if (sortedWards.length === 0) {
+    wardSurnameCardsContainer.innerHTML = `<div class="family-empty">No ward surname records found.</div>`;
+    return;
+  }
+
+  sortedWards.forEach(([ward, wardData]) => {
+    const block = document.createElement("div");
+    block.className = "ward-surname-block";
+
+    const sortedSurnames = Object.entries(wardData.surnames)
+      .sort((a, b) => b[1].total - a[1].total);
+
+    const cardsHtml = sortedSurnames.map(([surname, s]) => {
+      const pending = s.total - s.verified;
+      return `
+        <button type="button" class="surname-summary-card" data-ward="${ward}" data-surname="${surname}">
+          <div class="surname-card-top">
+            <span class="surname-card-title">${surname}</span>
+            <span class="surname-card-total">${s.total.toLocaleString("en-IN")} Voters</span>
+          </div>
+          <div class="surname-card-metrics">
+            <div><span>Verified</span><strong>${s.verified}</strong></div>
+            <div><span>Pending</span><strong>${pending}</strong></div>
+            <div><span>My Ward</span><strong>${s.myWard}</strong></div>
+            <div><span>Other Ward</span><strong>${s.otherWard}</strong></div>
+            <div><span>My Sarpanch</span><strong>${s.mySarpanch}</strong></div>
+            <div><span>Other Sarpanch</span><strong>${s.otherSarpanch}</strong></div>
+            <div><span>Money Given</span><strong>${s.moneyGiven}</strong></div>
+            <div><span>Not Given</span><strong>${s.moneyNotGiven}</strong></div>
+          </div>
+          <div class="surname-card-cta">Click to view ${surname} voters →</div>
+        </button>
       `;
-      tbody.appendChild(row);
-    });
+    }).join("");
 
-  const totalRow = document.createElement("tr");
-  totalRow.className = "summary-total-row";
-  totalRow.innerHTML = `
-    <td>Total</td>
-    <td>${grandTotal.toLocaleString("en-IN")}</td>
-    <td>${grandMyTotal.toLocaleString("en-IN")}</td>
-    <td>${grandMyMale.toLocaleString("en-IN")}</td>
-    <td>${grandMyFemale.toLocaleString("en-IN")}</td>
-    <td>${grandOtherTotal.toLocaleString("en-IN")}</td>
-    <td>${grandOtherMale.toLocaleString("en-IN")}</td>
-    <td>${grandOtherFemale.toLocaleString("en-IN")}</td>
-  `;
-  tbody.appendChild(totalRow);
+    block.innerHTML = `
+      <div class="ward-surname-header">
+        <h3>Ward ${ward}</h3>
+        <span>${sortedSurnames.length} Surnames • ${wardData.total.toLocaleString("en-IN")} Total Voters</span>
+      </div>
+      <div class="surname-cards-grid">${cardsHtml}</div>
+    `;
+
+    wardSurnameCardsContainer.appendChild(block);
+  });
 }
 
 function updateFamilyGroups(records) {
@@ -364,10 +592,8 @@ function updateFamilyGroups(records) {
   const familyMap = {};
 
   records.forEach(voter => {
-    const voterName = String(voter.voter_name || "").trim();
-    if (!voterName) return;
-    const parts = voterName.split(/\s+/);
-    const surname = parts[parts.length - 1].toUpperCase();
+    const surname = extractSurname(voter);
+    if (!surname) return;
 
     if (!familyMap[surname]) familyMap[surname] = { male: 0, female: 0, total: 0 };
     const gender = normalizeGender(voter.gender);
@@ -416,32 +642,16 @@ function displayVoters() {
 
   filteredVoters.forEach((voter, index) => {
     const row = document.createElement("tr");
-    const voterKey = getVoterKey(voter);
-    const myParty = isMyParty(voter);
-    const verified = isVerified(voter);
-
-    row.innerHTML = `
-      <td>${index + 1}</td>
-      <td>${voter.ward_number ?? "-"}</td>
-      <td>${voter.voter_no ?? "-"}</td>
-      <td>${voter.voter_id_no ?? "-"}</td>
-      <td>${voter.voter_name ?? "-"}</td>
-      <td>${voter.relation_type ?? "-"}</td>
-      <td>${voter.relation_name ?? "-"}</td>
-      <td>${voter.age ?? "-"}</td>
-      <td>${voter.gender ?? "-"}</td>
-      <td>${voter.house_no ?? "-"}</td>
-      <td class="no-print"><button type="button" class="party-btn ${myParty ? "my-party" : "another-party"}" data-action="toggle-party" data-voter-key="${voterKey}">${myParty ? "★ My Party" : "Another Party"}</button></td>
-      <td class="no-print"><button type="button" class="verification-btn ${verified ? "verified" : "pending"}" data-action="toggle-verify" data-voter-key="${voterKey}">${verified ? "✓ Verified" : "Pending"}</button></td>
-    `;
+    row.innerHTML = buildVoterRowHtml(voter, index);
     voterTable.appendChild(row);
   });
 
-  const activeWardRecords = wardSelect.value === "ALL" ? allVoters : voters;
   updateStatistics(filteredVoters);
   updateVerificationDashboard(filteredVoters);
-  updateWardSummary(activeWardRecords);
-  updateVoterToMeSummary(activeWardRecords);
+  updateWardVoteDashboard(filteredVoters);
+  updateSarpanchVoteDashboard(filteredVoters);
+  updateMoneyGivenDashboard(filteredVoters);
+  updateWardSurnameCards(filteredVoters);
   updateFamilyGroups(filteredVoters);
 
   count.textContent = filteredVoters.length.toLocaleString("en-IN") + " Records";
@@ -453,7 +663,21 @@ function displayVoters() {
 // EVENTS & LISTENERS
 // =====================================
 
-voterTable.addEventListener("click", event => {
+wardSurnameCardsContainer?.addEventListener("click", event => {
+  const card = event.target.closest("button.surname-summary-card");
+  if (!card) return;
+  openSurnamePopup(card.dataset.ward, card.dataset.surname);
+});
+
+closeSurnameModalBtn?.addEventListener("click", closeSurnamePopup);
+
+surnameModalOverlay?.addEventListener("click", event => {
+  if (event.target === surnameModalOverlay) {
+    closeSurnamePopup();
+  }
+});
+
+function handleToggleClick(event) {
   const button = event.target.closest("button[data-voter-key]");
   if (!button) return;
 
@@ -461,20 +685,36 @@ voterTable.addEventListener("click", event => {
   const action = button.dataset.action;
   if (!key) return;
 
-  if (action === "toggle-party") {
-    const newPartyState = !(partyData[key] === true);
-    partyData[key] = newPartyState;
+  if (action === "toggle-ward-vote") {
+    const newState = !(wardVoteData[key] === true);
+    wardVoteData[key] = newState;
     displayVoters();
-    saveVoterField(key, "isMyParty", newPartyState);
+    if (activeModalWard && activeModalSurname) renderSurnamePopup();
+    saveVoterField(key, "isMyWardVote", newState);
+  } else if (action === "toggle-sarpanch-vote") {
+    const newState = !(sarpanchVoteData[key] === true);
+    sarpanchVoteData[key] = newState;
+    displayVoters();
+    if (activeModalWard && activeModalSurname) renderSurnamePopup();
+    saveVoterField(key, "isMySarpanchVote", newState);
+  } else if (action === "toggle-money") {
+    const newState = !(moneyGivenData[key] === true);
+    moneyGivenData[key] = newState;
+    displayVoters();
+    if (activeModalWard && activeModalSurname) renderSurnamePopup();
+    saveVoterField(key, "isMoneyGiven", newState);
   } else if (action === "toggle-verify") {
     const newVerifyState = !(verificationData[key] === true);
     verificationData[key] = newVerifyState;
     displayVoters();
+    if (activeModalWard && activeModalSurname) renderSurnamePopup();
     saveVoterField(key, "isVerified", newVerifyState);
   }
-});
+}
 
-// Village Dropdown Change Event
+voterTable.addEventListener("click", handleToggleClick);
+surnameModalTableBody?.addEventListener("click", handleToggleClick);
+
 if (villageSelect) {
   villageSelect.addEventListener("change", event => {
     const selectedVillage = event.target.value;
@@ -495,7 +735,6 @@ clearBtn.addEventListener("click", () => {
   searchInput.focus();
 });
 
-// PDF Export Handlers (Included with dynamic village filename)
 if (downloadPdfBtn) {
   downloadPdfBtn.addEventListener("click", () => {
     const element = document.getElementById("pdfContent");
@@ -524,5 +763,4 @@ if (downloadVerificationPdfBtn) {
   });
 }
 
-// Initialize with default selected village
 loadVotersForVillage(currentVillage);
