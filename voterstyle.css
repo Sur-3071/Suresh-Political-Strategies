@@ -3,6 +3,7 @@
   padding: 0;
   box-sizing: border-box;
 }
+
 /* ================= ANIMATED MAIN BRAND HEADER ================= */
 .brand-header {
   text-align: center;
@@ -16,16 +17,13 @@
   margin-bottom: 0.75rem;
 }
 
-/* Extra-Large Animated Title */
 .main-brand-title {
-  font-size: clamp(2.8rem, 7vw, 4.75rem); /* Extra big responsive letters */
+  font-size: clamp(2.8rem, 7vw, 4.75rem);
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 5px;
   margin: 0;
   line-height: 1.05;
-
-  /* Animated Shimmer Gradient Text */
   background: linear-gradient(
     110deg,
     #0f172a 15%,
@@ -38,22 +36,17 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-
-  /* Entrance + Continuous Shimmer Animation */
-  animation: 
+  animation:
     heroEntrance 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
     textShimmer 4.5s linear infinite 0.9s;
-  
   transition: transform 0.3s ease, letter-spacing 0.3s ease;
 }
 
-/* Interactive Hover Effect */
 .main-brand-title:hover {
   transform: scale(1.02);
   letter-spacing: 7px;
 }
 
-/* Animated Glowing Underline Bar */
 .title-underline {
   height: 5px;
   width: 0%;
@@ -64,7 +57,6 @@
   animation: expandLine 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
 }
 
-/* Subtitle & Description Fade-in */
 .sub-page-title {
   font-size: clamp(1.2rem, 2.5vw, 1.65rem);
   font-weight: 700;
@@ -140,7 +132,6 @@ body {
 }
 
 /* HEADER */
-
 .header {
   background: #173b70;
   color: white;
@@ -148,6 +139,7 @@ body {
   border-radius: 12px;
   margin-bottom: 25px;
 }
+
 .title-header {
   background: #a9c0e2;
   color: white;
@@ -177,7 +169,6 @@ body {
 }
 
 /* DOWNLOAD BUTTONS */
-
 .download-container {
   display: flex;
   justify-content: flex-end;
@@ -209,7 +200,6 @@ body {
 }
 
 /* FILTERS */
-
 .filters {
   background: white;
   padding: 22px;
@@ -252,7 +242,6 @@ body {
 }
 
 /* CLEAR BUTTON */
-
 .clear-btn {
   padding: 13px 22px;
   border: none;
@@ -268,8 +257,19 @@ body {
   background: #24569a;
 }
 
-/* STATISTICS */
+.ward-vote-dashboard-section .progress-fill {
+  background: #2563eb;
+}
 
+.sarpanch-dashboard-section .progress-fill {
+  background: #4f46e5;
+}
+
+.money-dashboard-section .progress-fill {
+  background: #0d9488;
+}
+
+/* STATISTICS */
 .statistics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -317,11 +317,9 @@ body {
 }
 
 /* COMMON SECTION */
-
 .table-section,
 .verification-section,
-.ward-summary-section,
-.voter-to-me-section {
+.ward-summary-section {
   background: white;
   padding: 22px;
   border-radius: 10px;
@@ -329,8 +327,7 @@ body {
   margin-bottom: 25px;
 }
 
-
-.family-section{
+.family-section {
   background: rgb(19, 19, 19);
   padding: 22px;
   border-radius: 10px;
@@ -369,7 +366,6 @@ body {
 }
 
 /* VERIFICATION DASHBOARD */
-
 .verification-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -424,7 +420,6 @@ body {
 }
 
 /* PROGRESS BAR */
-
 .progress-track {
   height: 12px;
   width: 100%;
@@ -442,48 +437,209 @@ body {
   transition: width 0.3s ease;
 }
 
-/* PARTY SUMMARY BADGES & COLUMNS */
-
+/* SUMMARY BADGES */
 .party-badges {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .badge-my-party {
   background: #dcfce7;
   color: #166534;
-  padding: 8px 14px;
+  padding: 7px 12px;
   border-radius: 20px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .badge-other-party {
   background: #fee2e2;
   color: #991b1b;
-  padding: 8px 14px;
+  padding: 7px 12px;
   border-radius: 20px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12px;
 }
 
-.col-my-party {
-  background: #14532d;
+/* WARD-WISE SURNAME SUMMARY CARDS */
+.ward-groups-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-.col-other-party {
-  background: #7f1d1d;
+.ward-surname-block {
+  border: 1px solid #dbe4f0;
+  border-radius: 10px;
+  padding: 16px;
+  background: #f8fafc;
 }
 
-.summary-total-row {
-  background: #eef4ff !important;
-  font-weight: 700;
+.ward-surname-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ward-surname-header h3 {
+  font-size: 17px;
   color: #173b70;
 }
 
-/* TABLE */
+.ward-surname-header span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
 
+.surname-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 14px;
+}
+
+.surname-summary-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-left: 5px solid #2563eb;
+  border-radius: 10px;
+  padding: 15px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  text-align: left;
+  width: 100%;
+}
+
+.surname-summary-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1);
+  border-color: #2563eb;
+}
+
+.surname-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.surname-card-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.surname-card-total {
+  font-size: 12px;
+  font-weight: 700;
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.surname-card-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 10px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.surname-card-metrics div {
+  display: flex;
+  justify-content: space-between;
+  background: #f8fafc;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+
+.surname-card-cta {
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2563eb;
+  text-align: right;
+}
+
+/* POPUP MODAL */
+.surname-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 16px;
+}
+
+.surname-modal-overlay.hidden {
+  display: none;
+}
+
+.surname-modal-card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 1420px;
+  max-height: 88vh;
+  border-radius: 14px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.surname-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  background: #173b70;
+  color: #ffffff;
+}
+
+.surname-modal-header h2 {
+  font-size: 20px;
+  margin-bottom: 3px;
+}
+
+.surname-modal-header p {
+  font-size: 13px;
+  color: #dbeafe;
+}
+
+.surname-modal-close {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.surname-modal-close:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.surname-modal-body {
+  padding: 18px;
+  overflow: auto;
+  border: none;
+  border-radius: 0;
+}
+
+/* TABLE */
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
@@ -498,11 +654,7 @@ table {
 }
 
 .records-table {
-  min-width: 1220px;
-}
-
-.summary-table {
-  min-width: 650px;
+  min-width: 1360px;
 }
 
 thead {
@@ -536,11 +688,12 @@ tbody tr:last-child td {
   border-bottom: none;
 }
 
-/* ACTION BUTTONS (VERIFICATION & PARTY) */
-
+/* ACTION BUTTONS */
 .verification-btn,
-.party-btn {
-  min-width: 118px;
+.ward-vote-btn,
+.sarpanch-vote-btn,
+.money-btn {
+  min-width: 148px;
   padding: 8px 12px;
   border: none;
   border-radius: 6px;
@@ -560,25 +713,50 @@ tbody tr:last-child td {
   color: #92400e;
 }
 
-.party-btn.my-party {
+.ward-vote-btn.my-ward-vote {
   background: #dbeafe;
   color: #1e40af;
   border: 1px solid #93c5fd;
 }
 
-.party-btn.another-party {
+.ward-vote-btn.another-ward-vote {
   background: #f1f5f9;
   color: #475569;
   border: 1px solid #cbd5e1;
 }
 
+.sarpanch-vote-btn.my-sarpanch-vote {
+  background: #e0e7ff;
+  color: #3730a3;
+  border: 1px solid #a5b4fc;
+}
+
+.sarpanch-vote-btn.another-sarpanch-vote {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.money-btn.money-given {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.money-btn.money-not-given {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
 .verification-btn:hover,
-.party-btn:hover {
+.ward-vote-btn:hover,
+.sarpanch-vote-btn:hover,
+.money-btn:hover {
   filter: brightness(0.95);
 }
 
 /* FAMILY GROUPS */
-
 .family-container {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -659,7 +837,6 @@ tbody tr:last-child td {
 }
 
 /* GRAND TOTAL */
-
 .grand-total {
   background: #173b70;
   color: white;
@@ -681,7 +858,6 @@ tbody tr:last-child td {
 }
 
 /* PDF BUTTON AT BOTTOM */
-
 .verification-actions {
   display: flex;
   justify-content: flex-end;
@@ -689,7 +865,6 @@ tbody tr:last-child td {
 }
 
 /* EMPTY MESSAGE */
-
 .empty-message {
   padding: 35px 15px;
   text-align: center;
@@ -698,7 +873,6 @@ tbody tr:last-child td {
 }
 
 /* ERROR STATUS */
-
 .status {
   background: #fff0f0;
   color: #bd3333;
@@ -709,7 +883,6 @@ tbody tr:last-child td {
 }
 
 /* FOOTER */
-
 .footer {
   text-align: center;
   color: #8491a4;
@@ -717,8 +890,27 @@ tbody tr:last-child td {
   padding: 25px 10px;
 }
 
-/* PDF SETTINGS */
+/* RIGHT-ALIGNED BRAND FOOTER HEADER */
+.brand-header-right {
+  text-align: right;
+  max-width: 100%;
+}
 
+.rights-reserved-tag {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #1e40af;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  margin-bottom: 0.85rem;
+}
+
+/* PDF SETTINGS */
 @media print {
   .no-print {
     display: none !important;
@@ -735,32 +927,77 @@ tbody tr:last-child td {
 
   .family-card,
   .stat-card,
-  .verification-card {
+  .verification-card,
+  .surname-summary-card {
     break-inside: avoid;
   }
 
   .table-section,
   .family-section,
   .verification-section,
-  .ward-summary-section,
-  .voter-to-me-section {
+  .ward-summary-section {
     box-shadow: none;
+  }
+
+  .main-brand-title {
+    background: none !important;
+    -webkit-text-fill-color: #1e3a8a !important;
+    color: #1e3a8a !important;
   }
 }
 
 /* RESPONSIVE */
-
 @media (max-width: 768px) {
   body {
     padding: 12px;
   }
 
-  .header {
-    padding: 22px;
+  .header,
+  .title-header {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    padding: 1rem 0.75rem !important;
+    text-align: center !important;
   }
 
   .header h1 {
     font-size: 21px;
+  }
+
+  .brand-header,
+  .brand-header-right {
+    text-align: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .main-brand-title {
+    font-size: clamp(2rem, 8vw, 2.75rem) !important;
+    letter-spacing: 2px !important;
+    word-break: break-word;
+  }
+
+  .title-underline {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 70% !important;
+  }
+
+  .rights-reserved-tag {
+    font-size: 0.75rem !important;
+    padding: 0.25rem 0.65rem !important;
+    margin-bottom: 0.6rem !important;
+  }
+
+  .sub-page-title {
+    font-size: 1.1rem !important;
+  }
+
+  .sub-page-desc {
+    font-size: 0.85rem !important;
+    padding: 0 0.5rem;
   }
 
   .filters {
@@ -782,8 +1019,7 @@ tbody tr:last-child td {
   .table-section,
   .family-section,
   .verification-section,
-  .ward-summary-section,
-  .voter-to-me-section {
+  .ward-summary-section {
     padding: 13px;
   }
 
@@ -803,7 +1039,8 @@ tbody tr:last-child td {
     font-size: 14px;
   }
 
-  .family-container {
+  .family-container,
+  .surname-cards-grid {
     grid-template-columns: 1fr;
   }
 
@@ -831,216 +1068,5 @@ tbody tr:last-child td {
   .pdf-download-btn,
   .secondary-pdf-btn {
     width: 100%;
-  }
-}
-
-/* ================= RIGHT-ALIGNED ANIMATED HEADER ================= */
-.header {
-  display: center;
-  justify-content: flex-end; /* Pushes the entire header block to the right */
-  width: 100%;
-  padding: 1.5rem 1rem 1.25rem;
-  overflow: hidden;
-}
-
-.brand-header-right {
-  text-align: right; /* Aligns all text and lines to the right edge */
-  max-width: 100%;
-}
-
-.title-wrapper {
-  display: inline-block;
-  position: relative;
-  margin-bottom: 0.45rem;
-}
-
-/* Extra-Large Animated Title */
-.main-brand-title {
-  font-size: clamp(2.8rem, 6.5vw, 4.75rem);
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 5px;
-  margin: 0;
-  line-height: 1.05;
-
-  /* Shimmer Gradient */
-  background: linear-gradient(
-    110deg,
-    #0f172a 15%,
-    #1d4ed8 35%,
-    #38bdf8 50%,
-    #1d4ed8 65%,
-    #0f172a 85%
-  );
-  background-size: 250% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-
-  /* Slide from Right + Continuous Shimmer */
-  animation: 
-    slideInRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-    textShimmer 4.5s linear infinite 0.9s;
-  
-  transition: transform 0.3s ease, letter-spacing 0.3s ease;
-}
-
-.main-brand-title:hover {
-  transform: translateX(-6px);
-  letter-spacing: 6px;
-}
-
-/* Glowing Underline Aligned to the Right */
-.title-underline {
-  height: 5px;
-  width: 0%;
-  margin-left: auto; /* Anchors the bar to the right */
-  margin-right: 0;
-  margin-top: 0.45rem;
-  border-radius: 999px;
-  background: linear-gradient(270deg, #1d4ed8, #38bdf8, #1d4ed8);
-  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
-  animation: expandLineRight 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
-}
-
-/* "All Rights Reserved" Badge Below Title */
-.rights-reserved-tag {
-  display: inline-block;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #1e40af;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 0.3rem 0.85rem;
-  border-radius: 999px;
-  margin-bottom: 0.85rem;
-  opacity: 0;
-  animation: fadeSlideLeft 0.7s ease-out 0.4s forwards;
-}
-
-/* Subtitle & Description */
-.sub-page-title {
-  font-size: clamp(1.2rem, 2.5vw, 1.65rem);
-  font-weight: 700;
-  color: #1e293b;
-  margin: 0.25rem 0;
-  opacity: 0;
-  animation: fadeSlideLeft 0.7s ease-out 0.55s forwards;
-}
-
-.sub-page-desc {
-  font-size: 0.95rem;
-  color: #64748b;
-  margin: 0;
-  opacity: 0;
-  animation: fadeSlideLeft 0.7s ease-out 0.7s forwards;
-}
-
-/* ================= KEYFRAMES ================= */
-@keyframes slideInRight {
-  0% {
-    opacity: 0;
-    transform: translateX(40px);
-    letter-spacing: 1px;
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-    letter-spacing: 5px;
-  }
-}
-
-@keyframes textShimmer {
-  0% {
-    background-position: 200% center;
-  }
-  100% {
-    background-position: -200% center;
-  }
-}
-
-@keyframes expandLineRight {
-  0% {
-    width: 0%;
-    opacity: 0;
-  }
-  100% {
-    width: 85%;
-    opacity: 1;
-  }
-}
-
-@keyframes fadeSlideLeft {
-  0% {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* Print Fallback for PDF Export */
-@media print {
-  .main-brand-title {
-    background: none !important;
-    -webkit-text-fill-color: #1e3a8a !important;
-    color: #1e3a8a !important;
-  }
-}
-
-/* ================= MOBILE RESPONSIVE FIXES FOR DUAL HEADERS ================= */
-@media screen and (max-width: 768px) {
-  
-  /* 1. General Header Mobile Adjustments */
-  .title-header,
-  .header {
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    width: 100% !important;
-    padding: 1rem 0.75rem !important;
-    text-align: center !important;
-  }
-
-  /* 2. Brand Containers Mobile Centering */
-  .brand-header,
-  .brand-header-right {
-    text-align: center !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-
-  /* 3. Scale down extra-large titles for small phones */
-  .main-brand-title {
-    font-size: clamp(2rem, 8vw, 2.75rem) !important;
-    letter-spacing: 2px !important;
-    word-break: break-word;
-  }
-
-  /* 4. Center-align glowing underline bars */
-  .title-underline {
-    margin-left: auto !important;
-    margin-right: auto !important;
-    width: 70% !important; /* Slightly shorter bar on mobile for neat proportions */
-  }
-
-  /* 5. Subtitles & Rights Tag Spacing */
-  .rights-reserved-tag {
-    font-size: 0.75rem !important;
-    padding: 0.25rem 0.65rem !important;
-    margin-bottom: 0.6rem !important;
-  }
-
-  .sub-page-title {
-    font-size: 1.1rem !important;
-  }
-
-  .sub-page-desc {
-    font-size: 0.85rem !important;
-    padding: 0 0.5rem;
   }
 }
