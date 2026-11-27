@@ -13,6 +13,18 @@ const VILLAGE_JSON_MAP = {
   "Pathathungapadu": "data/pathathungapadu.json",
 };
 
+const POPUP_FILTER_LABELS = {
+  ALL: "All Voters",
+  MY_WARD: "My Ward Vote",
+  ANOTHER_WARD: "Another Ward Vote",
+  MY_SARPANCH: "My Sarpanch Vote",
+  ANOTHER_SARPANCH: "Another Sarpanch Vote",
+  MONEY_GIVEN: "Money Given",
+  MONEY_NOT_GIVEN: "Money Not Given",
+  VERIFIED: "Verified",
+  PENDING: "Pending"
+};
+
 // =====================================
 // HTML ELEMENTS
 // =====================================
@@ -53,6 +65,7 @@ let voters = [];
 
 let activeModalWard = null;
 let activeModalSurname = null;
+let activeModalFilter = "ALL";
 
 let verificationData = {};
 let wardVoteData = {};
@@ -115,6 +128,30 @@ function normalizeGender(genderValue) {
   return "other";
 }
 
+function matchesPopupFilter(voter, filterType) {
+  switch (filterType) {
+    case "MY_WARD":
+      return isMyWardVote(voter);
+    case "ANOTHER_WARD":
+      return !isMyWardVote(voter);
+    case "MY_SARPANCH":
+      return isMySarpanchVote(voter);
+    case "ANOTHER_SARPANCH":
+      return !isMySarpanchVote(voter);
+    case "MONEY_GIVEN":
+      return isMoneyGiven(voter);
+    case "MONEY_NOT_GIVEN":
+      return !isMoneyGiven(voter);
+    case "VERIFIED":
+      return isVerified(voter);
+    case "PENDING":
+      return !isVerified(voter);
+    case "ALL":
+    default:
+      return true;
+  }
+}
+
 function buildVoterRowHtml(voter, index) {
   const voterKey = getVoterKey(voter);
   const myWardVote = isMyWardVote(voter);
@@ -157,12 +194,13 @@ function buildVoterRowHtml(voter, index) {
 }
 
 // =====================================
-// POPUP MODAL FOR WARD + SURNAME VOTERS
+// POPUP MODAL FOR WARD + SURNAME + FILTER
 // =====================================
 
-function openSurnamePopup(ward, surname) {
+function openSurnamePopup(ward, surname, filterType = "ALL") {
   activeModalWard = String(ward);
   activeModalSurname = String(surname).toUpperCase();
+  activeModalFilter = filterType || "ALL";
   renderSurnamePopup();
   surnameModalOverlay?.classList.remove("hidden");
 }
@@ -170,6 +208,7 @@ function openSurnamePopup(ward, surname) {
 function closeSurnamePopup() {
   activeModalWard = null;
   activeModalSurname = null;
+  activeModalFilter = "ALL";
   surnameModalOverlay?.classList.add("hidden");
   if (surnameModalTableBody) {
     surnameModalTableBody.innerHTML = "";
@@ -179,27 +218,33 @@ function closeSurnamePopup() {
 function renderSurnamePopup() {
   if (!activeModalWard || !activeModalSurname || !surnameModalTableBody) return;
 
+  const filterLabel = POPUP_FILTER_LABELS[activeModalFilter] || "All Voters";
+
   const matchingVoters = allVoters
     .filter(voter => {
       const voterWard = String(voter.ward_number ?? "Unknown");
       const voterSurname = extractSurname(voter) || "UNKNOWN";
-      return voterWard === activeModalWard && voterSurname === activeModalSurname;
+      return (
+        voterWard === activeModalWard &&
+        voterSurname === activeModalSurname &&
+        matchesPopupFilter(voter, activeModalFilter)
+      );
     })
     .sort((a, b) =>
       String(a.voter_no || "").localeCompare(String(b.voter_no || ""), undefined, { numeric: true })
     );
 
   if (surnameModalTitle) {
-    surnameModalTitle.textContent = `${activeModalSurname} — Ward ${activeModalWard} Voters`;
+    surnameModalTitle.textContent = `${activeModalSurname} — Ward ${activeModalWard} (${filterLabel})`;
   }
   if (surnameModalSubtitle) {
-    surnameModalSubtitle.textContent = `${currentVillage} • Showing ${matchingVoters.length.toLocaleString("en-IN")} voters for this surname in Ward ${activeModalWard}`;
+    surnameModalSubtitle.textContent = `${currentVillage} • Showing ${matchingVoters.length.toLocaleString("en-IN")} voters (${filterLabel}) for ${activeModalSurname} in Ward ${activeModalWard}`;
   }
 
   surnameModalTableBody.innerHTML = "";
 
   if (matchingVoters.length === 0) {
-    surnameModalTableBody.innerHTML = `<tr><td colspan="14" style="text-align:center;color:#8491a4;">No voters found for this surname in Ward ${activeModalWard}.</td></tr>`;
+    surnameModalTableBody.innerHTML = `<tr><td colspan="14" style="text-align:center;color:#8491a4;">No voters found for "${filterLabel}" in ${activeModalSurname} (Ward ${activeModalWard}).</td></tr>`;
     return;
   }
 
@@ -483,7 +528,6 @@ function updateMoneyGivenDashboard(records) {
   document.getElementById("femaleMoneyGivenCount").textContent = `${femaleGiven.toLocaleString("en-IN")} / ${femaleTotal.toLocaleString("en-IN")}`;
   document.getElementById("femaleMoneyNotGivenText").textContent = `${(femaleTotal - femaleGiven).toLocaleString("en-IN")} Not Given`;
 }
-
 function updateWardSurnameCards(records) {
   if (!wardSurnameCardsContainer) return;
   wardSurnameCardsContainer.innerHTML = "";
@@ -555,23 +599,58 @@ function updateWardSurnameCards(records) {
     const cardsHtml = sortedSurnames.map(([surname, s]) => {
       const pending = s.total - s.verified;
       return `
-        <button type="button" class="surname-summary-card" data-ward="${ward}" data-surname="${surname}">
-          <div class="surname-card-top">
+        <div class="surname-summary-card" data-ward="${ward}" data-surname="${surname}">
+          <div class="surname-card-top" data-popup-filter="ALL" title="View all ${surname} voters in Ward ${ward}">
             <span class="surname-card-title">${surname}</span>
             <span class="surname-card-total">${s.total.toLocaleString("en-IN")} Voters</span>
           </div>
-          <div class="surname-card-metrics">
-            <div><span>Verified</span><strong>${s.verified}</strong></div>
-            <div><span>Pending</span><strong>${pending}</strong></div>
-            <div><span>My Ward</span><strong>${s.myWard}</strong></div>
-            <div><span>Other Ward</span><strong>${s.otherWard}</strong></div>
-            <div><span>My Sarpanch</span><strong>${s.mySarpanch}</strong></div>
-            <div><span>Other Sarpanch</span><strong>${s.otherSarpanch}</strong></div>
-            <div><span>Money Given</span><strong>${s.moneyGiven}</strong></div>
-            <div><span>Not Given</span><strong>${s.moneyNotGiven}</strong></div>
+
+          <div class="surname-card-btn-grid">
+            <button type="button" class="sc-btn sc-btn-my-ward" data-popup-filter="MY_WARD">
+              <span>My Ward</span>
+              <strong>${s.myWard}</strong>
+            </button>
+
+            <button type="button" class="sc-btn sc-btn-other-ward" data-popup-filter="ANOTHER_WARD">
+              <span>Another Ward</span>
+              <strong>${s.otherWard}</strong>
+            </button>
+
+            <button type="button" class="sc-btn sc-btn-my-sarpanch" data-popup-filter="MY_SARPANCH">
+              <span>My Sarpanch Vote</span>
+              <strong>${s.mySarpanch}</strong>
+            </button>
+
+            <button type="button" class="sc-btn sc-btn-other-sarpanch" data-popup-filter="ANOTHER_SARPANCH">
+              <span>Another Sarpanch Vote</span>
+              <strong>${s.otherSarpanch}</strong>
+            </button>
+
+            <button type="button" class="sc-btn sc-btn-money-given" data-popup-filter="MONEY_GIVEN">
+              <span>Money Given</span>
+              <strong>${s.moneyGiven}</strong>
+            </button>
+
+            <button type="button" class="sc-btn sc-btn-money-not-given" data-popup-filter="MONEY_NOT_GIVEN">
+              <span>Money Not Given</span>
+              <strong>${s.moneyNotGiven}</strong>
+            </button>
+
+            <button type="button" class="sc-btn sc-btn-verified" data-popup-filter="VERIFIED">
+              <span>Verified</span>
+              <strong>${s.verified}</strong>
+            </button>
+
+            <button type="button" class="sc-btn sc-btn-pending" data-popup-filter="PENDING">
+              <span>Pending</span>
+              <strong>${pending}</strong>
+            </button>
           </div>
-          <div class="surname-card-cta">Click to view ${surname} voters →</div>
-        </button>
+
+          <button type="button" class="surname-card-cta-btn" data-popup-filter="ALL">
+            View all ${surname} voters (${s.total}) →
+          </button>
+        </div>
       `;
     }).join("");
 
@@ -664,9 +743,13 @@ function displayVoters() {
 // =====================================
 
 wardSurnameCardsContainer?.addEventListener("click", event => {
-  const card = event.target.closest("button.surname-summary-card");
+  const card = event.target.closest(".surname-summary-card");
   if (!card) return;
-  openSurnamePopup(card.dataset.ward, card.dataset.surname);
+
+  const filterEl = event.target.closest("[data-popup-filter]");
+  const filterType = filterEl ? filterEl.dataset.popupFilter : "ALL";
+
+  openSurnamePopup(card.dataset.ward, card.dataset.surname, filterType);
 });
 
 closeSurnameModalBtn?.addEventListener("click", closeSurnamePopup);
