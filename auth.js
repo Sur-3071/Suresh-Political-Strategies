@@ -1,9 +1,9 @@
 document.addEventListener("DOMContentLoaded", () => {
   // ================= CONFIGURATION =================
   const CORRECT_PIN = "3071"; // Change this to your desired 4-digit PIN
-  const SESSION_DURATION_MS = 5 * 60 * 1000; // 5 minutes
+  const SESSION_DURATION_MS = 60 * 60 * 1000; // 1 hour
   const LOCKOUT_DURATION_MS = 60 * 60 * 1000; // 1 hour
-  const MAX_ATTEMPTS = 3;
+  const MAX_ATTEMPTS = 5;
 
   // LocalStorage Keys
   const STORAGE_KEYS = {
